@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MONE · Dashboard</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1f7a3a">
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="app">
+  <!-- Busy bar -->
+  <div id="busyBar" class="busy" style="display:none;">
+    <div class="spinner"></div>
+    <div id="busyText">Cargando…</div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" style="display:none;">—</div>
+
+  <aside class="sidebar">
+    <div class="sidebar-brand brandrow">
+      <img src="logo.png" class="brandlogo" alt="MONE">
+      <div>
+        <div class="logo">MONE</div>
+        <div class="muted small">Mobilitat que acompanya</div>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="rowline">
+        <span class="pill pill-soft" id="rolePill">—</span>
+        <span class="pill pill-green" id="verifyTag" style="display:none;">Pendiente verificación</span>
+      </div>
+      <div class="who" id="whoami">—</div>
+      <div class="muted small">Pilot València centre</div>
+    </div>
+
+    <nav class="nav">
+      <button class="navbtn active" id="navHome" onclick="moneNav('home')">
+        <span>Inicio</span>
+      </button>
+      <button class="navbtn" id="navNotif" onclick="moneNav('notifications')">
+        <span>Notificaciones</span>
+        <span class="badge" id="notifBadge" style="display:none;">0</span>
+      </button>
+      <button class="navbtn" id="navHelp" onclick="moneNav('help')">
+        <span>Cómo funciona</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-actions">
+      <button class="btn ghost" onclick="moneLogout()">Salir</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="h1">Panel</h1>
+        <div class="muted small" id="notifCountPill">—</div>
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <section id="home" style="display:block;">
+      <!-- ACOMPAÑADO (ultra simple wizard) -->
+      <div id="view-acompañado" style="display:none;">
+        <section class="card">
+          <div class="cardhead">
+            <div>
+              <h2 class="h2">Pedir acompañamiento</h2>
+              <p class="muted small" id="wizProgress">Paso 1 de 3</p>
+            </div>
+            <div class="pill pill-green">Minimal · Fácil</div>
+          </div>
+
+          <!-- Step 1 -->
+          <div id="wizStep1">
+            <p class="muted">¿Para qué necesitas ayuda?</p>
+            <div class="tilegrid">
+              <button class="tile" data-wiztype="Cita médica" onclick="wizPickType('Cita médica')">
+                <div class="tileIco">🏥</div><div class="tileTxt">Cita médica</div>
+              </button>
+              <button class="tile" data-wiztype="Gestión administrativa" onclick="wizPickType('Gestión administrativa')">
+                <div class="tileIco">🧾</div><div class="tileTxt">Gestión</div>
+              </button>
+              <button class="tile" data-wiztype="Compra / recados" onclick="wizPickType('Compra / recados')">
+                <div class="tileIco">🛒</div><div class="tileTxt">Compra</div>
+              </button>
+              <button class="tile" data-wiztype="Paseo / movilidad activa" onclick="wizPickType('Paseo / movilidad activa')">
+                <div class="tileIco">🚶</div><div class="tileTxt">Paseo</div>
+              </button>
+              <button class="tile" data-wiztype="Acompañamiento social" onclick="wizPickType('Acompañamiento social')">
+                <div class="tileIco">💬</div><div class="tileTxt">Social</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div id="wizStep2" style="display:none;">
+            <p class="muted">Elige el día</p>
+            <input id="wizDate" class="input big" type="date" />
+            <div class="actions">
+              <button class="btn ghost big" onclick="wizBack()">Atrás</button>
+              <button class="btn primary big" onclick="wizNextFromDate()">Siguiente</button>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div id="wizStep3" style="display:none;">
+            <p class="muted">Elige la hora</p>
+            <input id="wizTime" class="input big" type="time" />
+            <label class="label">Notas (opcional)</label>
+            <input id="wizNotes" class="input big" placeholder="Ej. silla de ruedas, lugar exacto…" />
+            <div class="actions">
+              <button class="btn ghost big" onclick="wizBack()">Atrás</button>
+              <button class="btn primary big" onclick="wizNextFromTime()">Siguiente</button>
+            </div>
+          </div>
+
+          <!-- Confirm -->
+          <div id="wizStep4" style="display:none;">
+            <p class="muted">Revisa y confirma</p>
+            <div class="summary">
+              <div class="summaryTitle">Tu solicitud</div>
+              <div id="wizSummary" class="summaryValue">—</div>
+            </div>
+            <div class="actions">
+              <button class="btn ghost big" onclick="wizBack()">Atrás</button>
+              <button class="btn primary big" onclick="wizConfirm()">Confirmar</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" style="margin-top:14px;">
+          <h2 class="h2">Mis solicitudes</h2>
+          <div class="list" id="myRequests"></div>
+        </section>
+      </div>
+
+      <!-- ACOMPAÑANTE (simple pero con rigor) -->
+      <div id="view-acompañante" style="display:none;">
+        <section class="card">
+          <h2 class="h2">Solicitudes disponibles</h2>
+          <p class="muted small">Solo ves tu barrio. Aceptar = compromiso.</p>
+          <div class="list" id="availableRequests"></div>
+        </section>
+
+        <section class="card" style="margin-top:14px;">
+          <h2 class="h2">Mis acompañamientos</h2>
+          <div class="list" id="myAssignmentsActive"></div>
+        </section>
+      </div>
+
+      <!-- ADMIN -->
+      <div id="view-admin" style="display:none;">
+        <section class="card">
+          <h2 class="h2">Verificación de acompañantes</h2>
+          <p class="muted small">Solo verificados pueden aceptar.</p>
+          <div class="list" id="adminUsers"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <section id="notifications" style="display:none;">
+      <section class="card">
+        <div class="cardhead">
+          <div>
+            <h2 class="h2">Notificaciones</h2>
+            <p class="muted small">Avisos dentro de la app.</p>
+          </div>
+          <div class="actions">
+            <button class="btn ghost" onclick="moneMarkAllNotificationsRead()">Marcar leído</button>
+            <button class="btn danger" onclick="moneClearNotifications()">Vaciar</button>
+          </div>
+        </div>
+        <div class="list" id="notifList"></div>
+      </section>
+    </section>
+
+    <!-- HELP -->
+    <section id="help" style="display:none;">
+      <section class="card">
+        <h2 class="h2">Cómo funciona</h2>
+        <ol class="steps">
+          <li>El acompañado crea una solicitud en 3 pasos.</li>
+          <li>Un acompañante del barrio la acepta.</li>
+          <li>El acompañante marca “Finalizado”.</li>
+          <li>El acompañado confirma y ambos valoran.</li>
+        </ol>
+      </section>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    window.addEventListener("load", () => {
+      moneBootDashboard();
+      wizStart();
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
+      }
+    });
+  </script>
+</body>
+</html>

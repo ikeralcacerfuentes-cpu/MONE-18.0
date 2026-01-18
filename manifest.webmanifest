@@ -1,0 +1,14 @@
+{
+  "name": "MONE",
+  "short_name": "MONE",
+  "description": "Mobilitat que acompanya. MVP pilot a València.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4fbf6",
+  "theme_color": "#1f7a3a",
+  "icons": [
+    { "src": "logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "logo.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
